@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Monster Countdown bis zur Pension</title>
+  <style>
+    :root{
+      --bg1:#05070d;
+      --bg2:#0c1220;
+      --card:rgba(255,255,255,0.08);
+      --line:rgba(255,255,255,0.14);
+      --text:#ffffff;
+      --muted:rgba(255,255,255,0.72);
+      --accent:#7cff3a;
+      --accent2:#b8ff7a;
+      --danger:#00ff66;
+      --shadow:0 20px 60px rgba(0,0,0,.45);
+      --radius:28px;
+    }
+
+    *{box-sizing:border-box}
+
+    html,body{
+      margin:0;
+      padding:0;
+      min-height:100%;
+      font-family:Arial,Helvetica,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(124,255,58,.12), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(0,255,102,.08), transparent 30%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+    }
+
+    body{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .wrap{
+      width:min(1400px, 100%);
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(12px);
+      padding:34px;
+    }
+
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:20px;
+      flex-wrap:wrap;
+      margin-bottom:24px;
+    }
+
+    .eyebrow{
+      display:inline-block;
+      padding:10px 16px;
+      border-radius:999px;
+      background:rgba(124,255,58,.12);
+      border:1px solid rgba(124,255,58,.25);
+      color:var(--accent2);
+      font-size:0.95rem;
+      font-weight:700;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+
+    h1{
+      margin:14px 0 10px;
+      font-size:clamp(2rem, 5vw, 4.8rem);
+      line-height:0.95;
+      letter-spacing:-0.04em;
+    }
+
+    .sub{
+      margin:0;
+      color:var(--muted);
+      font-size:clamp(1rem, 1.8vw, 1.25rem);
+    }
+
+    .big{
+      margin:20px 0 6px;
+      font-size:clamp(4rem, 14vw, 10rem);
+      line-height:0.9;
+      font-weight:900;
+      letter-spacing:-0.06em;
+      color:var(--accent);
+      text-shadow:0 0 30px rgba(124,255,58,.16);
+    }
+
+    .label{
+      font-size:clamp(1.1rem, 2vw, 1.45rem);
+      color:var(--muted);
+      margin-bottom:24px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0,1fr));
+      gap:18px;
+      margin:28px 0;
+    }
+
+    .stat{
+      background:rgba(255,255,255,0.05);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:22px;
+    }
+
+    .stat .k{
+      color:var(--muted);
+      font-size:0.95rem;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      margin-bottom:10px;
+    }
+
+    .stat .v{
+      font-size:clamp(1.8rem, 4vw, 3.2rem);
+      font-weight:800;
+      line-height:1;
+    }
+
+    .progress-wrap{
+      margin-top:14px;
+    }
+
+    .progress-head{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+      color:var(--muted);
+      font-size:1rem;
+    }
+
+    .progress{
+      width:100%;
+      height:22px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      overflow:hidden;
+    }
+
+    .bar{
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      background:linear-gradient(90deg, var(--accent), #c6ff8f);
+      box-shadow:0 0 24px rgba(124,255,58,.25);
+      transition:width .6s ease;
+    }
+
+    .footer{
+      margin-top:24px;
+      color:var(--muted);
+      font-size:0.98rem;
+      line-height:1.5;
+    }
+
+    .footer strong{
+      color:var(--text);
+    }
+
+    @media (max-width: 900px){
+      .grid{
+        grid-template-columns:1fr;
+      }
+
+      .card{
+        padding:22px;
+      }
+
+      .big{
+        margin-top:18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <div class="eyebrow">Monster Countdown</div>
+          <h1>Bis zur Pension</h1>
+          <p class="sub" id="dateRange">Lade Zeitraum…</p>
+        </div>
+      </div>
+
+      <div class="big" id="cansRemaining">0</div>
+      <div class="label">Dosen verbleibend</div>
+
+      <div class="grid">
+        <div class="stat">
+          <div class="k">Verbleibende Liter</div>
+          <div class="v" id="litersRemaining">0 l</div>
+        </div>
+
+        <div class="stat">
+          <div class="k">Verbleibende Tage</div>
+          <div class="v" id="daysRemaining">0</div>
+        </div>
+
+        <div class="stat">
+          <div class="k">Schon weggetrunken</div>
+          <div class="v" id="cansConsumed">0</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <div>Fortschritt Richtung Pension</div>
+          <div id="progressText">0 %</div>
+        </div>
+        <div class="progress">
+          <div class="bar" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="footer" id="footerText">
+        Lade Daten…
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*
+      EINSTELLUNGEN
+      Startdatum = heute/der Tag, ab dem gezählt wird
+      Enddatum   = 25 Jahre später, weil du 32 bist und bis 57 arbeitest
+    */
+    const START_DATE = new Date("2026-03-09T00:00:00");
+    const END_DATE   = new Date("2051-03-09T00:00:00");
+
+    const CANS_PER_DAY = 3;
+    const LITERS_PER_CAN = 0.5;
+
+    function startOfDay(date){
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function formatDate(date){
+      return new Intl.DateTimeFormat("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function formatNumber(value){
+      return new Intl.NumberFormat("de-DE").format(value);
+    }
+
+    function formatLiters(value){
+      return new Intl.NumberFormat("de-DE", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1
+      }).format(value);
+    }
+
+    function diffDays(a, b){
+      const MS = 24 * 60 * 60 * 1000;
+      return Math.round((startOfDay(b) - startOfDay(a)) / MS);
+    }
+
+    function updateCountdown(){
+      const today = startOfDay(new Date());
+
+      const totalDays = Math.max(0, diffDays(START_DATE, END_DATE));
+      const elapsedDaysRaw = diffDays(START_DATE, today);
+      const elapsedDays = Math.min(Math.max(elapsedDaysRaw, 0), totalDays);
+      const remainingDays = Math.max(diffDays(today, END_DATE), 0);
+
+      const totalCans = totalDays * CANS_PER_DAY;
+      const consumedCans = elapsedDays * CANS_PER_DAY;
+      const remainingCans = Math.max(totalCans - consumedCans, 0);
+      const remainingLiters = remainingCans * LITERS_PER_CAN;
+
+      const progress = totalDays > 0 ? (elapsedDays / totalDays) * 100 : 100;
+
+      document.getElementById("dateRange").textContent =
+        `${formatDate(START_DATE)} → ${formatDate(END_DATE)}`;
+
+      document.getElementById("cansRemaining").textContent = formatNumber(remainingCans);
+      document.getElementById("litersRemaining").textContent = `${formatLiters(remainingLiters)} l`;
+      document.getElementById("daysRemaining").textContent = formatNumber(remainingDays);
+      document.getElementById("cansConsumed").textContent = formatNumber(consumedCans);
+
+      document.getElementById("progressBar").style.width = `${progress}%`;
+      document.getElementById("progressText").textContent =
+        `${new Intl.NumberFormat("de-DE", {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1
+        }).format(progress)} %`;
+
+      document.getElementById("footerText").innerHTML =
+        `Du ziehst aktuell <strong>${CANS_PER_DAY} Dosen pro Tag</strong> ab. ` +
+        `Das entspricht <strong>${formatLiters(CANS_PER_DAY * LITERS_PER_CAN)} Litern pro Tag</strong>. ` +
+        `Bis zur Pension bleiben damit noch <strong>${formatNumber(remainingCans)} Dosen</strong> ` +
+        `bzw. <strong>${formatLiters(remainingLiters)} Liter</strong>.`;
+    }
+
+    updateCountdown();
+
+    // alle 60 Sekunden neu rechnen
+    setInterval(updateCountdown, 60000);
+  </script>
+</body>
+</html>
